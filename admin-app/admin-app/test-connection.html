@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Connection</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h2>Testing Admin App Connection</h2>
+    <div id="result"></div>
+    
+    <script>
+        async function testConnection() {
+            const result = document.getElementById('result');
+            result.innerHTML = 'Testing connection...<br>';
+            
+            // Test 1: Check if backend is reachable
+            try {
+                const res = await fetch('http://localhost:3001/products');
+                if (res.ok) {
+                    result.innerHTML += '<span class="success">✅ Backend is reachable on port 3001</span><br>';
+                }
+            } catch(e) {
+                result.innerHTML += '<span class="error">❌ Backend not running on port 3001</span><br>';
+            }
+            
+            // Test 2: Test login
+            try {
+                const res = await fetch('http://localhost:3001/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.user.role === 'ADMIN') {
+                    result.innerHTML += '<span class="success">✅ Admin login successful</span><br>';
+                    result.innerHTML += `<span>Welcome: ${data.user.name}</span><br>`;
+                }
+            } catch(e) {
+                result.innerHTML += '<span class="error">❌ Login test failed</span><br>';
+            }
+        }
+        
+        testConnection();
+    </script>
+</body>
+</html>
